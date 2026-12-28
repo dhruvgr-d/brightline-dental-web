@@ -79,16 +79,38 @@ export function ContactPage() {
 
             <button
               type="submit"
-              className="mt-6 inline-flex min-h-11 w-full items-center justify-center rounded-md bg-primary px-5 text-sm font-semibold text-white transition-colors hover:bg-primary-dark"
+              disabled={form.isSending}
+              aria-busy={form.isSending}
+              className="mt-6 inline-flex min-h-11 w-full items-center justify-center rounded-md bg-primary px-5 text-sm font-semibold text-white transition-colors hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-70"
             >
-              Send Message
+              {form.isSending ? (
+                <>
+                  <span
+                    className="mr-2 size-4 animate-spin rounded-full border-2 border-white border-t-transparent"
+                    aria-hidden="true"
+                  />
+                  Sending...
+                </>
+              ) : (
+                'Send Message'
+              )}
             </button>
 
-            {form.readyMessage === '' ? null : (
+            {form.submitState === 'success' ? (
               <p className="mt-4 text-sm text-navy" role="status">
-                {form.readyMessage}
+                Thank you. Your message has been sent.
               </p>
-            )}
+            ) : null}
+
+            {form.submitState === 'error' ? (
+              <p className="mt-4 text-sm text-red-700" role="alert">
+                We could not send your message. Please call us on{' '}
+                <a href={clinic.phoneHref} className="font-semibold underline">
+                  {clinic.phoneDisplay}
+                </a>
+                .
+              </p>
+            ) : null}
           </form>
 
           <ClinicInfo />

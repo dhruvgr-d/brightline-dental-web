@@ -8,6 +8,7 @@ import {
   type ContactField,
   type ContactValues,
 } from '../utils/validation.ts'
+import { submitContactForm } from '../utils/web3forms.ts'
 
 const emptyValues: ContactValues = {
   name: '',
@@ -18,10 +19,13 @@ const emptyValues: ContactValues = {
 
 type FieldElement = HTMLInputElement | HTMLTextAreaElement
 
+type SubmitState = 'idle' | 'success' | 'error'
+
 export function useContactForm() {
   const [values, setValues] = useState<ContactValues>(emptyValues)
   const [errors, setErrors] = useState<ContactErrors>(emptyContactErrors)
-  const [readyMessage, setReadyMessage] = useState('')
+  const [submitState, setSubmitState] = useState<SubmitState>('idle')
+  const [isSending, setIsSending] = useState(false)
   const fieldRefs = useRef<Record<ContactField, FieldElement | null>>({
     name: null,
     email: null,
@@ -37,7 +41,7 @@ export function useContactForm() {
 
   function updateField(field: ContactField, value: string) {
     setValues((current) => ({ ...current, [field]: value }))
-    setReadyMessage('')
+    setSubmitState('idle')
 
     if (errors[field] !== '') {
       const nextError = validateField(field, value)
@@ -54,6 +58,13 @@ export function useContactForm() {
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    void sendForm()
+  }
+
+  async function sendForm() {
+    if (isSending) {
+      return
+    }
 
     const nextErrors = validateContactForm(values)
     setErrors(nextErrors)
@@ -61,18 +72,37 @@ export function useContactForm() {
     const invalidField = firstInvalidField(nextErrors)
 
     if (invalidField) {
-      setReadyMessage('')
+      setSubmitState('idle')
       fieldRefs.current[invalidField]?.focus()
       return
     }
 
-    setReadyMessage('Your details look complete. Sending is not connected yet.')
+    setIsSending(true)
+    setSubmitState('idle')
+
+    try {
+      const result = await submitContactForm(values)
+
+      if (result.ok) {
+        setValues(emptyValues)
+        setErrors(emptyContactErrors)
+        setSubmitState('success')
+        return
+      }
+
+      setSubmitState('error')
+    } catch {
+      setSubmitState('error')
+    } finally {
+      setIsSending(false)
+    }
   }
 
   return {
     values,
     errors,
-    readyMessage,
+    submitState,
+    isSending,
     setFieldRef,
     updateField,
     blurField,
