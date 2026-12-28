@@ -9,12 +9,12 @@ export type ContactValues = {
 
 export type ContactErrors = Record<ContactField, string>
 
-export const contactFields: readonly ContactField[] = ['name', 'email', 'phone', 'message']
+const contactFields: readonly ContactField[] = ['name', 'email', 'phone', 'message']
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const phonePattern = /^[+()\-\s\d]+$/
 
-export function validateName(value: string): string {
+function validateName(value: string): string {
   if (value.trim() === '') {
     return 'Enter your name.'
   }
@@ -22,7 +22,7 @@ export function validateName(value: string): string {
   return ''
 }
 
-export function validateEmail(value: string): string {
+function validateEmail(value: string): string {
   const email = value.trim()
 
   if (email === '') {
@@ -36,7 +36,7 @@ export function validateEmail(value: string): string {
   return ''
 }
 
-export function validatePhone(value: string): string {
+function validatePhone(value: string): string {
   const phone = value.trim()
 
   if (phone === '') {
@@ -56,7 +56,7 @@ export function validatePhone(value: string): string {
   return ''
 }
 
-export function validateMessage(value: string): string {
+function validateMessage(value: string): string {
   const message = value.trim()
 
   if (message === '') {

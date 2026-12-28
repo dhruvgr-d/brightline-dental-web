@@ -26,6 +26,7 @@ export function useContactForm() {
   const [errors, setErrors] = useState<ContactErrors>(emptyContactErrors)
   const [submitState, setSubmitState] = useState<SubmitState>('idle')
   const [isSending, setIsSending] = useState(false)
+  const sendingRef = useRef(false)
   const fieldRefs = useRef<Record<ContactField, FieldElement | null>>({
     name: null,
     email: null,
@@ -62,7 +63,7 @@ export function useContactForm() {
   }
 
   async function sendForm() {
-    if (isSending) {
+    if (sendingRef.current) {
       return
     }
 
@@ -77,6 +78,7 @@ export function useContactForm() {
       return
     }
 
+    sendingRef.current = true
     setIsSending(true)
     setSubmitState('idle')
 
@@ -94,6 +96,7 @@ export function useContactForm() {
     } catch {
       setSubmitState('error')
     } finally {
+      sendingRef.current = false
       setIsSending(false)
     }
   }
